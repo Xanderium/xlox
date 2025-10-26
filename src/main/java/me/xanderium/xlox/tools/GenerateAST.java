@@ -34,7 +34,7 @@ public class GenerateAST {
         writer.println();
         writer.println("public abstract class " + baseName + " {");
         writer.println();
-        writer.println("\tabstract <R> R accept(Visitor<R> visitor);");
+        writer.println("\tpublic abstract <R> R accept(Visitor<R> visitor);");
         writer.println();
         defineVisitor(writer, baseName, types);
         writer.println();
@@ -50,20 +50,20 @@ public class GenerateAST {
     }
 
     private static void defineVisitor(PrintWriter writer, String baseName, List<String> types) {
-        writer.println("\tinterface Visitor<R> {");
+        writer.println("\tpublic interface Visitor<R> {");
         for(String type : types) {
             String typeName = type.split(":")[0];
-            writer.println("\t\tR visit" + typeName + baseName + "(" + typeName + " " + baseName.toLowerCase() + ");");
+            writer.println("\t\tpublic R visit" + typeName + baseName + "(" + typeName + " " + baseName.toLowerCase() + ");");
         }
         writer.println("\t}");
     }
 
     private static void defineType(PrintWriter writer, String baseName,  String className, String fieldsList) {
-        writer.println("\tprivate static class " + className + " extends " + baseName + " {");
+        writer.println("\tpublic static class " + className + " extends " + baseName + " {");
         writer.println();
         String[] fields = fieldsList.split(",");
         for(String field : fields) {
-            writer.println("\t\tfinal " + field + ";");
+            writer.println("\t\tpublic final " + field + ";");
         }
         writer.println();
         writer.println("\t\t" + className + "(" + fieldsList + ") {");
@@ -74,7 +74,7 @@ public class GenerateAST {
         writer.println("\t\t}");
         writer.println();
         writer.println("\t\t@Override");
-        writer.println("\t\t<R> R accept(Visitor<R> visitor) {");
+        writer.println("\t\tpublic <R> R accept(Visitor<R> visitor) {");
         writer.println("\t\t\treturn visitor.visit" + className + baseName + "(this);");
         writer.println("\t\t}");
         writer.println();

@@ -2,10 +2,10 @@ package me.xanderium.xlox;
 
 public class Token {
 
-    final TokenType type;
-    final String lexeme;
-    final Object literal;
-    final int line;
+    private final TokenType type;
+    public final String lexeme;
+    private final Object literal;
+    private final int line;
 
     Token(TokenType type, String lexeme, Object literal, int line) {
         this.type = type;
