@@ -1,4 +1,4 @@
-package org.example;
+package me.xanderium.xlox;
 
 import java.util.ArrayList;
 import java.util.HashMap;

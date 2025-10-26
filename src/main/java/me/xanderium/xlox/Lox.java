@@ -1,4 +1,4 @@
-package org.example;
+package me.xanderium.xlox;
 
 import java.io.BufferedReader;
 import java.io.IOException;

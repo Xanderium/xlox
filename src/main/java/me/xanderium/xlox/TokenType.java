@@ -1,4 +1,4 @@
-package org.example;
+package me.xanderium.xlox;
 
 enum TokenType {
 

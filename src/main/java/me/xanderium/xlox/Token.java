@@ -1,4 +1,4 @@
-package org.example;
+package me.xanderium.xlox;
 
 public class Token {
 
