@@ -1,5 +1,7 @@
 package me.xanderium.xlox;
 
+import me.xanderium.xlox.tools.ASTPrinter;
+
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStreamReader;
@@ -8,8 +10,6 @@ import java.nio.file.Files;
 import java.nio.file.Paths;
 import java.util.List;
 
-//TIP To <b>Run</b> code, press <shortcut actionId="Run"/> or
-// click the <icon src="AllIcons.Actions.Execute"/> icon in the gutter.
 public class Lox {
 
     static boolean hadError = false;
@@ -66,4 +66,14 @@ public class Lox {
         System.out.println("[Line " + line + "] Error" + where + ": " + message);
         hadError = true;
     }
+
+    static void error(Token token, String message) {
+        // Report token error based on whether or not it was found at end of file
+        if(token.type == TokenType.EOF) {
+            report(token.line, " at end", message);
+        } else {
+            report(token.line, " at '" + token.lexeme + "'", message);
+        }
+    }
+
 }

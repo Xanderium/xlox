@@ -1,0 +1,179 @@
+package me.xanderium.xlox;
+
+import java.util.List;
+
+public class Parser {
+
+    private static class ParseError extends RuntimeException {}
+
+    private final List<Token> tokens;
+    private int current = 0;
+
+    public Parser(List<Token> tokens) {
+        this.tokens = tokens;
+    }
+
+    private ParseError error(Token token, String message) {
+        // Report error and throw ParseError
+        Lox.error(token, message);
+        return new ParseError();
+    }
+
+    private void synchronize() {
+        advance();
+
+        // Until the end or any of a set of specific keywords are found, consume and disregard the following tokens
+        while(!isAtEnd()) {
+            if(previous().type == TokenType.SEMICOLON) return;
+            switch(peek().type) {
+                case TokenType.CLASS:
+                case TokenType.FUN:
+                case TokenType.VAR:
+                case TokenType.FOR:
+                case TokenType.IF:
+                case TokenType.WHILE:
+                case TokenType.PRINT:
+                case TokenType.RETURN:
+                    return;
+            }
+
+            advance();
+        }
+    }
+
+    // Get current token
+    private Token peek() {
+        return tokens.get(current);
+    }
+
+    // Consume the given token type
+    private Token consume(TokenType tokenType, String errorMessage) {
+        // If the next token matches the given token type, consume and return it
+        if(check(tokenType)) return advance();
+        // Otherwise, throw an error with given message
+        throw error(peek(), errorMessage);
+    }
+
+    private boolean isAtEnd() {
+        // Check if next token is an EOF
+        return peek().type == TokenType.EOF;
+    }
+
+    private boolean check(TokenType tokenType) {
+        if(isAtEnd()) return false;
+        return peek().type == tokenType;
+    }
+
+    // Get previous token
+    private Token previous() {
+        return tokens.get(current - 1);
+    }
+
+    private Token advance() {
+        // If at the end, move pointer forward
+        if(!isAtEnd()) current++;
+        // Otherwise, return last token
+        return previous();
+    }
+
+    private boolean match(TokenType ...tokenTypes) {
+        // Check the next token for each of the given token types
+        for(TokenType type : tokenTypes) {
+            if(check(type)) {
+                advance();
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    private Expression primary() {
+        // If primary is a literal, return as such
+        if(match(TokenType.NIL)) return new Expression.Literal(null);
+        if(match(TokenType.TRUE)) return  new Expression.Literal(true);
+        if(match(TokenType.FALSE)) return  new Expression.Literal(false);
+        // If primary is a number or string, return it's literal
+        if(match(TokenType.NUMBER)) return new Expression.Literal(previous().literal);
+        // Otherwise, if a grouping is detected, consume it
+        if(match(TokenType.LEFT_PAREN)) {
+            Expression expression = expression();
+            consume(TokenType.RIGHT_PAREN, "Expected ')' after expression");
+            return new Expression.Grouping(expression);
+        }
+        // Otherwise, throw error
+        throw error(peek(), "Expected expression");
+    }
+
+    private Expression unary() {
+        // If any unary operators are detected, consume it and the following unary
+        if(match(TokenType.BANG, TokenType.MINUS)) {
+            Token operator = previous();
+            Expression right = unary();
+            return new Expression.Unary(operator, right);
+        // Otherwise, consume a primary
+        } else {
+            return primary();
+        }
+    }
+
+    private Expression factor() {
+        // Grab starting unary
+        Expression factor = unary();
+        while(match(TokenType.STAR, TokenType.SLASH)) {
+            Token operator = previous();
+            Expression right = unary();
+            factor = new Expression.Binary(factor, operator, right);
+        }
+        return factor;
+    }
+
+    private Expression term() {
+        // Grab starting factor
+        Expression term = factor();
+        // If any term operators are detected, consume them and their following comparisons
+        while(match(TokenType.PLUS, TokenType.MINUS)) {
+            Token operator = previous();
+            Expression right = factor();
+            term = new Expression.Binary(term, operator, right);
+        }
+        return term;
+    }
+
+    private Expression comparison() {
+        // Grab starting term
+        Expression comparison = term();
+        // If any comparison operators are detected, consume them and their following comparisons
+        while(match(TokenType.GREATER, TokenType.LESS, TokenType.GREATER_EQUAL, TokenType.LESS_EQUAL)) {
+            Token operator = previous();
+            Expression right = term();
+            comparison = new Expression.Binary(comparison, operator, right);
+        }
+        return comparison;
+    }
+
+    private Expression equality() {
+        // Grab starting comparison
+        Expression equality = comparison();
+        // If any equality operators are detected, consume them and them following comparisons
+        while(match(TokenType.BANG_EQUAL, TokenType.EQUAL_EQUAL)) {
+            Token operator = previous();
+            Expression right = comparison();
+            equality = new Expression.Binary(equality, operator, right);
+        }
+        return equality;
+    }
+
+    private Expression expression() {
+        return equality();
+    }
+
+    public Expression parse() {
+        try {
+            return expression();
+        } catch(ParseError error) {
+            return null;
+        }
+    }
+
+}

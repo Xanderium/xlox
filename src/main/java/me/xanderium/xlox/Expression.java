@@ -67,7 +67,7 @@ public abstract class Expression {
 		public final Token operator;
 		public final Expression right;
 
-		Unary(Token operator,Expression right) {
+		Unary(Token operator, Expression right) {
 			this.operator = operator;
 			this.right = right;
 		}
