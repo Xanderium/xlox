@@ -17,6 +17,13 @@ public class Interpreter implements Expression.Visitor<Object>, Statement.Visito
     }
 
     @Override
+    public Object visitAssignExpression(Expression.Assign expression) {
+        Object value = evaluate(expression.value);
+        environment.assign(expression.name, value);
+        return value;
+    }
+
+    @Override
     public Object visitBinaryExpression(Expression.Binary expression) {
         Object left = evaluate(expression.left);
         Object right = evaluate(expression.right);
@@ -134,9 +141,41 @@ public class Interpreter implements Expression.Visitor<Object>, Statement.Visito
         return object.toString();
     }
 
+    public void executeBlock(List<Statement> statements, Environment environment) {
+        Environment previous = this.environment;
+        try {
+            this.environment = environment;
+            for(Statement statement : statements) {
+                execute(statement);
+            }
+        } finally {
+            // Exit environment by reassigning it to old environment
+            this.environment = previous;
+        }
+    }
+
+    @Override
+    public Void visitBlockStatement(Statement.Block statement) {
+        // Execute block using a new environment
+        executeBlock(statement.statements, new Environment(environment));
+        return null;
+    }
+
     @Override
     public Void visitExpressionStatement(Statement.ExpressionStatement statement) {
         evaluate(statement.expression);
+        return null;
+    }
+
+    @Override
+    public Void visitIfControlStatement(Statement.IfControl statement) {
+        // Execute appropriate branch depending on truthy-falsey value of condition
+        if(isTruthy(evaluate(statement.condition))) {
+            execute(statement.thenBranch);
+        // Only execute else branch if one exists. Otherwise, do nothing
+        } else if(statement.elseBranch != null) {
+            execute(statement.elseBranch);
+        }
         return null;
     }
 

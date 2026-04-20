@@ -9,6 +9,11 @@ public class ASTPrinter implements Expression.Visitor<String> {
     }
 
     @Override
+    public String visitAssignExpression(Expression.Assign expression) {
+        return "";
+    }
+
+    @Override
     public String visitBinaryExpression(Expression.Binary expression) {
         return parenthesize(expression.operator.lexeme, expression.left, expression.right);
     }

@@ -167,8 +167,45 @@ public class Parser {
         return equality;
     }
 
+    private Expression assignment() {
+        Expression expression = equality();
+
+        // If an equal sign succeeds the equality, consume an assignment
+        if(match(TokenType.EQUAL)) {
+            Token equals = previous();
+            Expression value = assignment();
+
+            if(expression instanceof Expression.Variable) {
+                Token name = ((Expression.Variable) expression).name;
+                return new Expression.Assign(name, value);
+            }
+
+            // If the left hand side of the assignment is not a variable name, notify the user of the error
+            error(equals, "Invalid assignment target");
+        }
+
+        return expression;
+    }
+
     private Expression expression() {
-        return equality();
+        return assignment();
+    }
+
+    public Statement ifStatement() {
+        // Consume condition to be checked in if statement
+        consume(TokenType.LEFT_PAREN, "Expected '(' after 'if'.");
+        Expression condition =  expression();
+        consume(TokenType.RIGHT_PAREN, "Expected ')' after 'if'.");
+
+        // Consume a then branch
+        Statement thenBranch = statement();
+        Statement elseBranch = null;
+        // Only consume else branch if else keyword is found
+        if(match(TokenType.ELSE)) {
+            elseBranch = statement();
+        }
+
+        return new Statement.IfControl(condition, thenBranch, elseBranch);
     }
 
     public Statement printStatement() {
@@ -178,6 +215,19 @@ public class Parser {
         return new Statement.Print(value);
     }
 
+    public List<Statement> block() {
+        List<Statement> statements = new ArrayList<>();
+
+        // Continue adding declarations until right brace or end is found
+        while(!check(TokenType.RIGHT_BRACE) && !isAtEnd()) {
+            statements.add(declaration());
+        }
+
+        // Ensure a right brace is found at end of block
+        consume(TokenType.RIGHT_BRACE, "Expected '}' after block.");
+        return statements;
+    }
+
     public Statement expressionStatement() {
         Expression expression = expression();
         consume(TokenType.SEMICOLON, "Expected ';' after expression");
@@ -185,8 +235,10 @@ public class Parser {
     }
 
     public Statement statement() {
-        // Determine if statement is print or expression
+        // Determine if statement is if, print, or expression
+        if(match(TokenType.IF)) return ifStatement();
         if(match(TokenType.PRINT)) return printStatement();
+        if(match(TokenType.LEFT_BRACE)) return new Statement.Block(block());
         return expressionStatement();
     }
 

@@ -1,15 +1,35 @@
 package me.xanderium.xlox;
 
+import java.util.List;
+
 public abstract class Expression {
 
 	public abstract <R> R accept(Visitor<R> visitor);
 
 	public interface Visitor<R> {
+		public R visitAssignExpression(Assign expression);
 		public R visitBinaryExpression(Binary expression);
 		public R visitGroupingExpression(Grouping expression);
 		public R visitLiteralExpression(Literal expression);
 		public R visitUnaryExpression(Unary expression);
 		public R visitVariableExpression(Variable expression);
+	}
+
+	public static class Assign extends Expression {
+
+		public final Token name;
+		public final Expression value;
+
+		Assign(Token name,Expression value) {
+			this.name = name;
+			this.value = value;
+		}
+
+		@Override
+		public <R> R accept(Visitor<R> visitor) {
+			return visitor.visitAssignExpression(this);
+		}
+
 	}
 
 	public static class Binary extends Expression {

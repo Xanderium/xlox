@@ -14,6 +14,7 @@ public class GenerateAST {
         }
         String outputDir = args[0];
         defineAST(outputDir, "Expression", Arrays.asList(
+                "Assign:Token name,Expression value",
                 "Binary:Expression left,Token operator,Expression right",
                 "Grouping:Expression expression",
                 "Literal:Object value",
@@ -21,7 +22,9 @@ public class GenerateAST {
                 "Variable:Token name"
         ));
         defineAST(outputDir, "Statement", Arrays.asList(
+                "Block:List<Statement> statements",
                 "ExpressionStatement:Expression expression",
+                "IfControl:Expression condition,Statement thenBranch,Statement elseBranch",
                 "Print:Expression expression",
                 "Var:Token name,Expression initialization"
         ));

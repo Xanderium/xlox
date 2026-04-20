@@ -1,13 +1,32 @@
 package me.xanderium.xlox;
 
+import java.util.List;
+
 public abstract class Statement {
 
 	public abstract <R> R accept(Visitor<R> visitor);
 
 	public interface Visitor<R> {
+		public R visitBlockStatement(Block statement);
 		public R visitExpressionStatement(ExpressionStatement statement);
+		public R visitIfControlStatement(IfControl statement);
 		public R visitPrintStatement(Print statement);
 		public R visitVarStatement(Var statement);
+	}
+
+	public static class Block extends Statement {
+
+		public final List<Statement> statements;
+
+		Block(List<Statement> statements) {
+			this.statements = statements;
+		}
+
+		@Override
+		public <R> R accept(Visitor<R> visitor) {
+			return visitor.visitBlockStatement(this);
+		}
+
 	}
 
 	public static class ExpressionStatement extends Statement {
@@ -21,6 +40,25 @@ public abstract class Statement {
 		@Override
 		public <R> R accept(Visitor<R> visitor) {
 			return visitor.visitExpressionStatement(this);
+		}
+
+	}
+
+	public static class IfControl extends Statement {
+
+		public final Expression condition;
+		public final Statement thenBranch;
+		public final Statement elseBranch;
+
+		IfControl(Expression condition,Statement thenBranch,Statement elseBranch) {
+			this.condition = condition;
+			this.thenBranch = thenBranch;
+			this.elseBranch = elseBranch;
+		}
+
+		@Override
+		public <R> R accept(Visitor<R> visitor) {
+			return visitor.visitIfControlStatement(this);
 		}
 
 	}
