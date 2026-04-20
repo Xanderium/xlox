@@ -1,7 +1,5 @@
 package me.xanderium.xlox;
 
-import java.util.List;
-
 public abstract class Expression {
 
 	public abstract <R> R accept(Visitor<R> visitor);
@@ -11,6 +9,7 @@ public abstract class Expression {
 		public R visitGroupingExpression(Grouping expression);
 		public R visitLiteralExpression(Literal expression);
 		public R visitUnaryExpression(Unary expression);
+		public R visitVariableExpression(Variable expression);
 	}
 
 	public static class Binary extends Expression {
@@ -67,7 +66,7 @@ public abstract class Expression {
 		public final Token operator;
 		public final Expression right;
 
-		Unary(Token operator, Expression right) {
+		Unary(Token operator,Expression right) {
 			this.operator = operator;
 			this.right = right;
 		}
@@ -75,6 +74,21 @@ public abstract class Expression {
 		@Override
 		public <R> R accept(Visitor<R> visitor) {
 			return visitor.visitUnaryExpression(this);
+		}
+
+	}
+
+	public static class Variable extends Expression {
+
+		public final Token name;
+
+		Variable(Token name) {
+			this.name = name;
+		}
+
+		@Override
+		public <R> R accept(Visitor<R> visitor) {
+			return visitor.visitVariableExpression(this);
 		}
 
 	}

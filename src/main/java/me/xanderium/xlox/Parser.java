@@ -1,5 +1,6 @@
 package me.xanderium.xlox;
 
+import java.util.ArrayList;
 import java.util.List;
 
 public class Parser {
@@ -95,6 +96,8 @@ public class Parser {
         if(match(TokenType.FALSE)) return  new Expression.Literal(false);
         // If primary is a number or string, return it's literal
         if(match(TokenType.NUMBER)) return new Expression.Literal(previous().literal);
+        if(match(TokenType.STRING)) return new Expression.Literal(previous().literal);
+        if(match(TokenType.IDENTIFIER)) return new Expression.Variable(previous());
         // Otherwise, if a grouping is detected, consume it
         if(match(TokenType.LEFT_PAREN)) {
             Expression expression = expression();
@@ -168,12 +171,54 @@ public class Parser {
         return equality();
     }
 
-    public Expression parse() {
+    public Statement printStatement() {
+        // Get value of print statement and consume ending semicolon
+        Expression value = expression();
+        consume(TokenType.SEMICOLON, "Expected ';' after print value");
+        return new Statement.Print(value);
+    }
+
+    public Statement expressionStatement() {
+        Expression expression = expression();
+        consume(TokenType.SEMICOLON, "Expected ';' after expression");
+        return new Statement.ExpressionStatement(expression);
+    }
+
+    public Statement statement() {
+        // Determine if statement is print or expression
+        if(match(TokenType.PRINT)) return printStatement();
+        return expressionStatement();
+    }
+
+    public Statement varDeclaration() {
+        // Consume variable identifier
+        Token name = consume(TokenType.IDENTIFIER, "Expected identifier");
+        Expression initialization = null;
+        // If variable is being initialized, consume equal sign and set initalization to expression after it
+        if(match(TokenType.EQUAL)) {
+            initialization = expression();
+        }
+        consume(TokenType.SEMICOLON, "Expected ';' after variable declaration");
+        return new Statement.Var(name, initialization);
+    }
+
+    public Statement declaration() {
         try {
-            return expression();
+            // Determine if statement is a variable declaration or a normal statement
+            if(match(TokenType.VAR)) return varDeclaration();
+            return statement();
         } catch(ParseError error) {
+            synchronize();
             return null;
         }
+    }
+
+    public List<Statement> parse() {
+        List<Statement> statements = new ArrayList<>();
+        while(!isAtEnd()) {
+            statements.add(declaration());
+        }
+        return statements;
     }
 
 }

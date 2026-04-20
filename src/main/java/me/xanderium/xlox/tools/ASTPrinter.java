@@ -29,6 +29,11 @@ public class ASTPrinter implements Expression.Visitor<String> {
         return parenthesize(expression.operator.lexeme, expression.right);
     }
 
+    @Override
+    public String visitVariableExpression(Expression.Variable expression) {
+        return "";
+    }
+
     private String parenthesize(String name, Expression... expressions) {
         StringBuilder stringBuilder = new StringBuilder();
         stringBuilder.append("(").append(name);

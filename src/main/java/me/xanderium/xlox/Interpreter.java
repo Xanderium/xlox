@@ -1,13 +1,16 @@
 package me.xanderium.xlox;
 
-import javax.management.RuntimeErrorException;
+import java.util.List;
 
-public class Interpreter implements Expression.Visitor<Object> {
+public class Interpreter implements Expression.Visitor<Object>, Statement.Visitor<Void> {
 
-    public void interpret(Expression expression) {
+    private Environment environment = new Environment();
+
+    public void interpret(List<Statement> statements) {
         try {
-            Object value = evaluate(expression);
-            System.out.println(stringify(value));
+            for(Statement statement : statements) {
+                execute(statement);
+            }
         } catch (RuntimeError error) {
             Lox.runtimeError(error);
         }
@@ -79,8 +82,17 @@ public class Interpreter implements Expression.Visitor<Object> {
         return null;
     }
 
+    @Override
+    public Object visitVariableExpression(Expression.Variable expression) {
+        return environment.get(expression.name);
+    }
+
     private Object evaluate(Expression expression) {
         return expression.accept(this);
+    }
+
+    private void execute(Statement statement) {
+        statement.accept(this);
     }
 
     // Determine if object is truthy
@@ -120,5 +132,30 @@ public class Interpreter implements Expression.Visitor<Object> {
             return text;
         }
         return object.toString();
+    }
+
+    @Override
+    public Void visitExpressionStatement(Statement.ExpressionStatement statement) {
+        evaluate(statement.expression);
+        return null;
+    }
+
+    @Override
+    public Void visitPrintStatement(Statement.Print statement) {
+        Object value = evaluate(statement.expression);
+        System.out.println(stringify(value));
+        return null;
+    }
+
+    @Override
+    public Void visitVarStatement(Statement.Var statement) {
+        Object value = null;
+        // If statement has an initialization, evaluate it
+        if(statement.initialization != null) {
+            value = evaluate(statement.initialization);
+        }
+        // Define the variable
+        environment.define(statement.name.lexeme, value);
+        return null;
     }
 }

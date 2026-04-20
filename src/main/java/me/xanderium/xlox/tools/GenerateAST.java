@@ -1,7 +1,5 @@
 package me.xanderium.xlox.tools;
 
-import me.xanderium.xlox.Token;
-
 import java.io.IOException;
 import java.io.PrintWriter;
 import java.util.Arrays;
@@ -19,7 +17,13 @@ public class GenerateAST {
                 "Binary:Expression left,Token operator,Expression right",
                 "Grouping:Expression expression",
                 "Literal:Object value",
-                "Unary:Token operator,Expression right"
+                "Unary:Token operator,Expression right",
+                "Variable:Token name"
+        ));
+        defineAST(outputDir, "Statement", Arrays.asList(
+                "ExpressionStatement:Expression expression",
+                "Print:Expression expression",
+                "Var:Token name,Expression initialization"
         ));
     }
 
