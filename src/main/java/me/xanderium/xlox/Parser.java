@@ -167,8 +167,35 @@ public class Parser {
         return equality;
     }
 
-    private Expression assignment() {
+    private Expression and() {
         Expression expression = equality();
+
+        // If an and token is found, equality is part of a logical comparison; consume the right-hand side as well
+        while(match(TokenType.AND)) {
+            Token operator = previous();
+            Expression right = equality();
+            expression = new Expression.Binary(expression, operator, right);
+        }
+
+        return expression;
+    }
+
+    private Expression or() {
+        // The and operator has a higher precedence and checked for first
+        Expression expression = and();
+
+        // If an or token is found, the expression is part of a logical comparison; consume right-hand side as well
+        while(match(TokenType.OR)) {
+            Token operator = previous();
+            Expression right = and();
+            expression = new Expression.Logical(expression, operator, right);
+        }
+
+        return expression;
+    }
+
+    private Expression assignment() {
+        Expression expression = or();
 
         // If an equal sign succeeds the equality, consume an assignment
         if(match(TokenType.EQUAL)) {

@@ -77,6 +77,22 @@ public class Interpreter implements Expression.Visitor<Object>, Statement.Visito
     }
 
     @Override
+    public Object visitLogicalExpression(Expression.Logical expression) {
+        Object left = evaluate(expression.left);
+
+        // The value of the expression reached is returned rather than if it is truthy or not
+        if(expression.operator.type == TokenType.OR) {
+            // If left side of OR is truthy, no need to evaluate right
+            if(isTruthy(left)) return left;
+        } else {
+            // If left side of AND is not truthy, no need to evaluate right
+            if(!isTruthy(left)) return left;
+        }
+
+        return evaluate(expression.right);
+    }
+
+    @Override
     public Object visitUnaryExpression(Expression.Unary expression) {
         Object right = evaluate(expression);
         switch(expression.operator.type) {

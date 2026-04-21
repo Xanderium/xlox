@@ -30,6 +30,11 @@ public class ASTPrinter implements Expression.Visitor<String> {
     }
 
     @Override
+    public String visitLogicalExpression(Expression.Logical expression) {
+        return "";
+    }
+
+    @Override
     public String visitUnaryExpression(Expression.Unary expression) {
         return parenthesize(expression.operator.lexeme, expression.right);
     }

@@ -11,6 +11,7 @@ public abstract class Expression {
 		public R visitBinaryExpression(Binary expression);
 		public R visitGroupingExpression(Grouping expression);
 		public R visitLiteralExpression(Literal expression);
+		public R visitLogicalExpression(Logical expression);
 		public R visitUnaryExpression(Unary expression);
 		public R visitVariableExpression(Variable expression);
 	}
@@ -77,6 +78,25 @@ public abstract class Expression {
 		@Override
 		public <R> R accept(Visitor<R> visitor) {
 			return visitor.visitLiteralExpression(this);
+		}
+
+	}
+
+	public static class Logical extends Expression {
+
+		public final Expression left;
+		public final Token operator;
+		public final Expression right;
+
+		Logical(Expression left,Token operator,Expression right) {
+			this.left = left;
+			this.operator = operator;
+			this.right = right;
+		}
+
+		@Override
+		public <R> R accept(Visitor<R> visitor) {
+			return visitor.visitLogicalExpression(this);
 		}
 
 	}
