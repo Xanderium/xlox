@@ -27,7 +27,8 @@ public class GenerateAST {
                 "ExpressionStatement:Expression expression",
                 "IfControl:Expression condition,Statement thenBranch,Statement elseBranch",
                 "Print:Expression expression",
-                "Var:Token name,Expression initialization"
+                "Var:Token name,Expression initialization",
+                "While:Expression condition,Statement body"
         ));
     }
 

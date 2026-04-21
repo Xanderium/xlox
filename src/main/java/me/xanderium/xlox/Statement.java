@@ -12,6 +12,7 @@ public abstract class Statement {
 		public R visitIfControlStatement(IfControl statement);
 		public R visitPrintStatement(Print statement);
 		public R visitVarStatement(Var statement);
+		public R visitWhileStatement(While statement);
 	}
 
 	public static class Block extends Statement {
@@ -91,6 +92,23 @@ public abstract class Statement {
 		@Override
 		public <R> R accept(Visitor<R> visitor) {
 			return visitor.visitVarStatement(this);
+		}
+
+	}
+
+	public static class While extends Statement {
+
+		public final Expression condition;
+		public final Statement body;
+
+		While(Expression condition,Statement body) {
+			this.condition = condition;
+			this.body = body;
+		}
+
+		@Override
+		public <R> R accept(Visitor<R> visitor) {
+			return visitor.visitWhileStatement(this);
 		}
 
 	}

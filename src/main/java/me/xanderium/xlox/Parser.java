@@ -1,6 +1,8 @@
 package me.xanderium.xlox;
 
+import java.sql.SQLOutput;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 
 public class Parser {
@@ -218,6 +220,55 @@ public class Parser {
         return assignment();
     }
 
+    public Statement forStatement() {
+        consume(TokenType.LEFT_PAREN, "Expected '(' after 'for'.");
+
+        Statement initialization;
+        // If a semicolon token is found, no initialization exists
+        if(match(TokenType.SEMICOLON)) {
+            initialization = null;
+        // If a var token is found, consume a variable declaration
+        } else if(match(TokenType.VAR)) {
+            initialization = varDeclaration();
+        // Otherwise, consume an expression
+        } else {
+            initialization = expressionStatement();
+        }
+
+        // Consume a condition if one exists
+        Expression condition = null;
+        if(!check(TokenType.SEMICOLON)) {
+            condition = expression();
+        }
+        consume(TokenType.SEMICOLON, "Expected ';' after condition in for loop.");
+
+        // Consume an incrementer if one exists
+        Expression incrementer = null;
+        if(!check(TokenType.SEMICOLON)) {
+            incrementer = expression();
+        }
+        consume(TokenType.RIGHT_PAREN, "Expected ')' at end of for loop declaration.");
+
+        // Consume the for loop body
+        Statement body = statement();
+
+        // If incrementer exists, add it to end of body
+        if(incrementer != null) {
+            body = new Statement.Block(Arrays.asList(body, new Statement.ExpressionStatement(incrementer)));
+        }
+
+        // If no condition, set it to true
+        if(condition == null) condition = new Expression.Literal(true);
+
+        // Create a while loop out of condition and new body
+        body = new Statement.While(condition, body);
+
+        // If initialization exists, add while loop to a statement list with initialization at the beginning
+        if(initialization != null) body = new Statement.Block(Arrays.asList(initialization, body));
+
+        return body;
+    }
+
     public Statement ifStatement() {
         // Consume condition to be checked in if statement
         consume(TokenType.LEFT_PAREN, "Expected '(' after 'if'.");
@@ -242,6 +293,17 @@ public class Parser {
         return new Statement.Print(value);
     }
 
+    public Statement whileStatement() {
+        // Consume condition
+        consume(TokenType.LEFT_PAREN, "Expected '(' after 'while'.");
+        Expression condition = expression();
+        consume(TokenType.RIGHT_PAREN, "Expected ')' after condition in while loop.");
+        // Consume body statement
+        Statement body = statement();
+
+        return new Statement.While(condition, body);
+    }
+
     public List<Statement> block() {
         List<Statement> statements = new ArrayList<>();
 
@@ -262,9 +324,11 @@ public class Parser {
     }
 
     public Statement statement() {
-        // Determine if statement is if, print, or expression
+        // Determine what kind of statement this statement is
+        if(match(TokenType.FOR)) return forStatement();
         if(match(TokenType.IF)) return ifStatement();
         if(match(TokenType.PRINT)) return printStatement();
+        if(match(TokenType.WHILE)) return whileStatement();
         if(match(TokenType.LEFT_BRACE)) return new Statement.Block(block());
         return expressionStatement();
     }

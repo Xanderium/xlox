@@ -213,4 +213,13 @@ public class Interpreter implements Expression.Visitor<Object>, Statement.Visito
         environment.define(statement.name.lexeme, value);
         return null;
     }
+
+    @Override
+    public Void visitWhileStatement(Statement.While statement) {
+        // While condition evaluates to a truthy value, execute its body
+        while(isTruthy(evaluate(statement.condition))) {
+            statement.body.accept(this);
+        }
+        return null;
+    }
 }
