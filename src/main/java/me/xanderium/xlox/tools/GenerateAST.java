@@ -16,6 +16,7 @@ public class GenerateAST {
         defineAST(outputDir, "Expression", Arrays.asList(
                 "Assign:Token name,Expression value",
                 "Binary:Expression left,Token operator,Expression right",
+                "Call:Expression callee,Token paren,List<Expression> arguments",
                 "Grouping:Expression expression",
                 "Literal:Object value",
                 "Logical:Expression left,Token operator,Expression right",

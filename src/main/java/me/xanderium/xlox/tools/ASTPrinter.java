@@ -19,6 +19,11 @@ public class ASTPrinter implements Expression.Visitor<String> {
     }
 
     @Override
+    public String visitCallExpression(Expression.Call expression) {
+        return "";
+    }
+
+    @Override
     public String visitGroupingExpression(Expression.Grouping expression) {
         return parenthesize("group", expression.expression);
     }

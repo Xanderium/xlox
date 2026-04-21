@@ -9,6 +9,7 @@ public abstract class Expression {
 	public interface Visitor<R> {
 		public R visitAssignExpression(Assign expression);
 		public R visitBinaryExpression(Binary expression);
+		public R visitCallExpression(Call expression);
 		public R visitGroupingExpression(Grouping expression);
 		public R visitLiteralExpression(Literal expression);
 		public R visitLogicalExpression(Logical expression);
@@ -48,6 +49,25 @@ public abstract class Expression {
 		@Override
 		public <R> R accept(Visitor<R> visitor) {
 			return visitor.visitBinaryExpression(this);
+		}
+
+	}
+
+	public static class Call extends Expression {
+
+		public final Expression callee;
+		public final Token paren; // Used to report line of function call in errors
+		public final List<Expression> arguments;
+
+		Call(Expression callee,Token paren,List<Expression> arguments) {
+			this.callee = callee;
+			this.paren = paren;
+			this.arguments = arguments;
+		}
+
+		@Override
+		public <R> R accept(Visitor<R> visitor) {
+			return visitor.visitCallExpression(this);
 		}
 
 	}

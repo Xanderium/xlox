@@ -110,6 +110,37 @@ public class Parser {
         throw error(peek(), "Expected expression");
     }
 
+    private Expression finishCall(Expression callee) {
+        List<Expression> arguments = new ArrayList<>();
+        // Consume any arguments found
+        if(!check(TokenType.RIGHT_PAREN)) {
+            do {
+                // The max amount of arguments will be 255, to match that of Java
+                if(arguments.size() >= 255) error(peek(), "Maximum of 255 arguments per function call.");
+                arguments.add(expression());
+            }
+            while(match(TokenType.COMMA));
+        }
+
+        Token paren = consume(TokenType.RIGHT_PAREN, "Expected ')' after function call arguments");
+        return new Expression.Call(callee, paren, arguments);
+    }
+
+    private Expression call() {
+        Expression expression = primary();
+
+        while(true) {
+            // For every left parenthesis found, make expression a new expression out of a call the current expression
+            if(match(TokenType.LEFT_PAREN)) {
+                expression = finishCall(expression);
+            } else {
+                break;
+            }
+        }
+
+        return expression;
+    }
+
     private Expression unary() {
         // If any unary operators are detected, consume it and the following unary
         if(match(TokenType.BANG, TokenType.MINUS)) {
@@ -118,7 +149,7 @@ public class Parser {
             return new Expression.Unary(operator, right);
         // Otherwise, consume a primary
         } else {
-            return primary();
+            return call();
         }
     }
 

@@ -1,10 +1,39 @@
 package me.xanderium.xlox;
 
+import java.util.ArrayList;
 import java.util.List;
 
 public class Interpreter implements Expression.Visitor<Object>, Statement.Visitor<Void> {
 
-    private Environment environment = new Environment();
+    private final Environment globals = new Environment();
+    // Current environment will be the global environment upon initialization
+    private Environment environment = globals;
+
+    public Interpreter() {
+        globals.define("clock", new LoxCallable() {
+            @Override
+            public int arity() { return 0; }
+
+            @Override
+            public Object call(Interpreter interpreter, List<Object> arguments) {
+                return (double) System.currentTimeMillis() / 1_000.0;
+            }
+
+            @Override
+            public String toString() { return "<native fn>"; }
+        });
+        globals.define("random", new LoxCallable() {
+            @Override
+            public int arity() { return 3; }
+            @Override
+            public Object call(Interpreter interpreter, List<Object> arguments) {
+                double random = Math.random() * (double) arguments.get(1) + (double) arguments.get(0);
+                return (Boolean) arguments.get(2) ? Math.floor(random) : random;
+            }
+            @Override
+            public String toString() { return "<native fn>"; }
+        });
+    }
 
     public void interpret(List<Statement> statements) {
         try {
@@ -64,6 +93,26 @@ public class Interpreter implements Expression.Visitor<Object>, Statement.Visito
         }
 
         return null;
+    }
+
+    @Override
+    public Object visitCallExpression(Expression.Call expression) {
+        Object callee = evaluate(expression.callee);
+
+        List<Object> arguments = new ArrayList<>();
+        for(Expression argument : expression.arguments) {
+            arguments.add(evaluate(argument));
+        }
+
+        if(!(callee instanceof LoxCallable)) {
+            throw new RuntimeError(expression.paren, "Only functions and classes may be invoked.");
+        }
+        LoxCallable function = (LoxCallable) callee;
+        // Ensure function invocation's argument count matches the function's arity
+        if(arguments.size() != function.arity()) {
+            throw new RuntimeError(expression.paren, "Expected " + function.arity() + "arguments, but received " + arguments.size());
+        }
+        return function.call(this, arguments);
     }
 
     @Override
