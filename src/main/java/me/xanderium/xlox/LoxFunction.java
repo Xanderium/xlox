@@ -1,0 +1,34 @@
+package me.xanderium.xlox;
+
+import java.util.List;
+
+public class LoxFunction implements LoxCallable {
+
+    private final Statement.Function declaration;
+
+    public LoxFunction(Statement.Function function) {
+        this.declaration = function;
+    }
+
+    @Override
+    public int arity() {
+        return this.declaration.params.size();
+    }
+
+    @Override
+    public Object call(Interpreter interpreter, List<Object> arguments) {
+        // Environment for invocation should be one step away from the global environment
+        Environment environment = new Environment(interpreter.globals);
+        // Define params in new environment
+        for(int i = 0; i < arguments.size(); i++) {
+            environment.define(this.declaration.params.get(i).lexeme, arguments.get(i));
+        }
+        // Execute the function's block using new environment
+        interpreter.executeBlock(this.declaration.body, environment);
+        return null;
+    }
+
+    public String toString() {
+        return "<fn " + declaration.name.lexeme + ">";
+    }
+}

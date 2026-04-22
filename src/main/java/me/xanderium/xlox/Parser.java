@@ -364,7 +364,31 @@ public class Parser {
         return expressionStatement();
     }
 
-    public Statement varDeclaration() {
+    // Takes type parameter for error reporting
+    public Statement.Function funDeclaration(String type) {
+        Token name = consume(TokenType.IDENTIFIER, "Expected " + type + " name in " + type + " declaration.");
+
+        consume(TokenType.LEFT_PAREN, "Expected '(' after " + type + " identifier.");
+        // Consume parameter identifiers if any
+        List<Token> params = new ArrayList<>();
+        if(!check(TokenType.RIGHT_PAREN)) {
+            do {
+                if(params.size() >= 255) {
+                    error(peek(), "Maximum of 255 parameters per " + type + " declaration.");
+                }
+
+                params.add(consume(TokenType.IDENTIFIER, "Expected parameter name."));
+            } while(match(TokenType.COMMA));
+        }
+        consume(TokenType.RIGHT_PAREN, "Expected ')' after " + type + " parameter list.");
+        // Consume body of function
+        consume(TokenType.LEFT_BRACE, "Expected '{' after " + type + " ')'.");
+        List<Statement> body = block();
+
+        return new Statement.Function(name, params, body);
+    }
+
+    public Statement.Var varDeclaration() {
         // Consume variable identifier
         Token name = consume(TokenType.IDENTIFIER, "Expected identifier");
         Expression initialization = null;
@@ -378,7 +402,8 @@ public class Parser {
 
     public Statement declaration() {
         try {
-            // Determine if statement is a variable declaration or a normal statement
+            // Determine if statement is a function delcaration, variable declaration, or a normal statement
+            if(match(TokenType.FUN)) return funDeclaration("function");
             if(match(TokenType.VAR)) return varDeclaration();
             return statement();
         } catch(ParseError error) {

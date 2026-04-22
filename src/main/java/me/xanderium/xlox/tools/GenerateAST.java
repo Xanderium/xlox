@@ -26,6 +26,7 @@ public class GenerateAST {
         defineAST(outputDir, "Statement", Arrays.asList(
                 "Block:List<Statement> statements",
                 "ExpressionStatement:Expression expression",
+                "Function:Token name,List<Token> params,List<Statement> body",
                 "IfControl:Expression condition,Statement thenBranch,Statement elseBranch",
                 "Print:Expression expression",
                 "Var:Token name,Expression initialization",

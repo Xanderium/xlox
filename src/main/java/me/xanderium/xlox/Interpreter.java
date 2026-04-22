@@ -5,7 +5,7 @@ import java.util.List;
 
 public class Interpreter implements Expression.Visitor<Object>, Statement.Visitor<Void> {
 
-    private final Environment globals = new Environment();
+    final Environment globals = new Environment();
     // Current environment will be the global environment upon initialization
     private Environment environment = globals;
 
@@ -110,7 +110,7 @@ public class Interpreter implements Expression.Visitor<Object>, Statement.Visito
         LoxCallable function = (LoxCallable) callee;
         // Ensure function invocation's argument count matches the function's arity
         if(arguments.size() != function.arity()) {
-            throw new RuntimeError(expression.paren, "Expected " + function.arity() + "arguments, but received " + arguments.size());
+            throw new RuntimeError(expression.paren, "Expected " + function.arity() + " arguments, but received " + arguments.size() + ".");
         }
         return function.call(this, arguments);
     }
@@ -229,6 +229,14 @@ public class Interpreter implements Expression.Visitor<Object>, Statement.Visito
     @Override
     public Void visitExpressionStatement(Statement.ExpressionStatement statement) {
         evaluate(statement.expression);
+        return null;
+    }
+
+    @Override
+    public Void visitFunctionStatement(Statement.Function statement) {
+        // Define function in environment
+        LoxFunction function = new LoxFunction(statement);
+        environment.define(statement.name.lexeme, function);
         return null;
     }
 

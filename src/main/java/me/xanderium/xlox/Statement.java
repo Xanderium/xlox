@@ -9,6 +9,7 @@ public abstract class Statement {
 	public interface Visitor<R> {
 		public R visitBlockStatement(Block statement);
 		public R visitExpressionStatement(ExpressionStatement statement);
+		public R visitFunctionStatement(Function statement);
 		public R visitIfControlStatement(IfControl statement);
 		public R visitPrintStatement(Print statement);
 		public R visitVarStatement(Var statement);
@@ -41,6 +42,25 @@ public abstract class Statement {
 		@Override
 		public <R> R accept(Visitor<R> visitor) {
 			return visitor.visitExpressionStatement(this);
+		}
+
+	}
+
+	public static class Function extends Statement {
+
+		public final Token name;
+		public final List<Token> params;
+		public final List<Statement> body;
+
+		Function(Token name,List<Token> params,List<Statement> body) {
+			this.name = name;
+			this.params = params;
+			this.body = body;
+		}
+
+		@Override
+		public <R> R accept(Visitor<R> visitor) {
+			return visitor.visitFunctionStatement(this);
 		}
 
 	}
