@@ -29,6 +29,7 @@ public class GenerateAST {
                 "Function:Token name,List<Token> params,List<Statement> body",
                 "IfControl:Expression condition,Statement thenBranch,Statement elseBranch",
                 "Print:Expression expression",
+                "Return:Token keyword,Expression value",
                 "Var:Token name,Expression initialization",
                 "While:Expression condition,Statement body"
         ));

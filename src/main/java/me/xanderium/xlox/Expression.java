@@ -56,7 +56,7 @@ public abstract class Expression {
 	public static class Call extends Expression {
 
 		public final Expression callee;
-		public final Token paren; // Used to report line of function call in errors
+		public final Token paren;
 		public final List<Expression> arguments;
 
 		Call(Expression callee,Token paren,List<Expression> arguments) {

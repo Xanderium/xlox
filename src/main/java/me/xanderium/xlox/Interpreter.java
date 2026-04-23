@@ -86,7 +86,7 @@ public class Interpreter implements Expression.Visitor<Object>, Statement.Visito
             case  TokenType.LESS_EQUAL:
                 checkNumberOperands(expression.operator, left, right);
                 return (double) left <= (double) right;
-            case TokenType.EQUAL:
+            case TokenType.EQUAL_EQUAL:
                 return isEqual(left, right);
             case TokenType.BANG_EQUAL:
                 return !isEqual(left, right);
@@ -257,6 +257,15 @@ public class Interpreter implements Expression.Visitor<Object>, Statement.Visito
         Object value = evaluate(statement.expression);
         System.out.println(stringify(value));
         return null;
+    }
+
+    @Override
+    public Void visitReturnStatement(Statement.Return statement) {
+        Object value = null;
+        // If statement's value is not null, evaluate it
+        if(statement.value != null) value = evaluate(statement.value);
+        // Throw a Return exception to exit part of the call stack
+        throw new Return(value);
     }
 
     @Override

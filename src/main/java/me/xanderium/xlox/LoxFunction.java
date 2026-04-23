@@ -24,7 +24,12 @@ public class LoxFunction implements LoxCallable {
             environment.define(this.declaration.params.get(i).lexeme, arguments.get(i));
         }
         // Execute the function's block using new environment
-        interpreter.executeBlock(this.declaration.body, environment);
+        try {
+            interpreter.executeBlock(this.declaration.body, environment);
+        // Catch returns using Return to exit the call stack
+        } catch(Return returnException) {
+            return returnException.value;
+        }
         return null;
     }
 

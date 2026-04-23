@@ -180,7 +180,7 @@ public class Parser {
         // Grab starting term
         Expression comparison = term();
         // If any comparison operators are detected, consume them and their following comparisons
-        while(match(TokenType.GREATER, TokenType.LESS, TokenType.GREATER_EQUAL, TokenType.LESS_EQUAL)) {
+        while(match(TokenType.EQUAL_EQUAL, TokenType.GREATER, TokenType.LESS, TokenType.GREATER_EQUAL, TokenType.LESS_EQUAL)) {
             Token operator = previous();
             Expression right = term();
             comparison = new Expression.Binary(comparison, operator, right);
@@ -324,6 +324,19 @@ public class Parser {
         return new Statement.Print(value);
     }
 
+    public Statement.Return returnStatement() {
+        // Get keyword for error reporting
+        Token keyword = previous();
+        // The value should be null, unless an expression is given
+        Expression value = null;
+        // If no semicolon is found next, consume an expression as the value
+        if(!check(TokenType.SEMICOLON)) {
+            value = expression();
+        }
+        consume(TokenType.SEMICOLON, "Expected ';' after return value.");
+        return new Statement.Return(keyword, value);
+    }
+
     public Statement whileStatement() {
         // Consume condition
         consume(TokenType.LEFT_PAREN, "Expected '(' after 'while'.");
@@ -359,6 +372,7 @@ public class Parser {
         if(match(TokenType.FOR)) return forStatement();
         if(match(TokenType.IF)) return ifStatement();
         if(match(TokenType.PRINT)) return printStatement();
+        if(match(TokenType.RETURN)) return returnStatement();
         if(match(TokenType.WHILE)) return whileStatement();
         if(match(TokenType.LEFT_BRACE)) return new Statement.Block(block());
         return expressionStatement();

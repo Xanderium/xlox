@@ -12,6 +12,7 @@ public abstract class Statement {
 		public R visitFunctionStatement(Function statement);
 		public R visitIfControlStatement(IfControl statement);
 		public R visitPrintStatement(Print statement);
+		public R visitReturnStatement(Return statement);
 		public R visitVarStatement(Var statement);
 		public R visitWhileStatement(While statement);
 	}
@@ -95,6 +96,23 @@ public abstract class Statement {
 		@Override
 		public <R> R accept(Visitor<R> visitor) {
 			return visitor.visitPrintStatement(this);
+		}
+
+	}
+
+	public static class Return extends Statement {
+
+		public final Token keyword;
+		public final Expression value;
+
+		Return(Token keyword,Expression value) {
+			this.keyword = keyword;
+			this.value = value;
+		}
+
+		@Override
+		public <R> R accept(Visitor<R> visitor) {
+			return visitor.visitReturnStatement(this);
 		}
 
 	}
