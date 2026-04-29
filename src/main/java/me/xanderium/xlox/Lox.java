@@ -60,6 +60,9 @@ public class Lox {
             System.out.println(token);
         }
 
+        Resolver resolver = new Resolver(interpreter);
+        resolver.resolve(statements);
+
         interpreter.interpret(statements);
     }
 

@@ -51,4 +51,24 @@ public class Environment {
         // If variable can not be found, let the user know via a runtime error
         throw new RuntimeError(name, "Undefined variable '"  + name.lexeme + "'");
     }
+
+    private Environment ancestor(Integer distance) {
+        Environment ancestor = this;
+        // Continue to move up chain of environments till distance is reached
+        for(int i = 0; i < distance; i++) {
+            ancestor = ancestor.enclosingEnvironment;
+        }
+        // Return ancestor environment at given distance
+        return ancestor;
+    }
+
+    public Object getAt(int distance, String name) {
+        // Get environment from ancestor environment at given distance
+        return ancestor(distance).values.get(name);
+    }
+
+    public void assignAt(int distance, Token name, Object value) {
+        // Assigne value in ancestor environment at given distance
+        ancestor(distance).values.put(name.lexeme, value);
+    }
 }

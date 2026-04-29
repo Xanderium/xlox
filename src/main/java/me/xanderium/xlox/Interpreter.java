@@ -1,13 +1,16 @@
 package me.xanderium.xlox;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 public class Interpreter implements Expression.Visitor<Object>, Statement.Visitor<Void> {
 
     final Environment globals = new Environment();
     // Current environment will be the global environment upon initialization
     private Environment environment = globals;
+    private final Map<Expression, Integer> locals = new HashMap<>();
 
     public Interpreter() {
         globals.define("clock", new LoxCallable() {
@@ -48,7 +51,15 @@ public class Interpreter implements Expression.Visitor<Object>, Statement.Visito
     @Override
     public Object visitAssignExpression(Expression.Assign expression) {
         Object value = evaluate(expression.value);
-        environment.assign(expression.name, value);
+        // Get distance to environment in which variable is defined
+        Integer distance = locals.get(expression);
+        // If distance is defined, assign variable in environment at that distance from current environment
+        if(distance != null) {
+            environment.assignAt(distance, expression.name, value);
+        // Otherwise, assign variable in global environment
+        } else {
+            globals.assign(expression.name, value);
+        }
         return value;
     }
 
@@ -154,9 +165,22 @@ public class Interpreter implements Expression.Visitor<Object>, Statement.Visito
         return null;
     }
 
+    private Object lookupVariable(Token name, Expression.Variable expression) {
+        // Get distance to environment in which variable is defined
+        Integer distance = locals.get(expression);
+        // If distance exists, get the variable in environment at that distance
+        if(distance != null) {
+            return environment.getAt(distance, name.lexeme);
+        // Otherwise, get variable from global variables
+        } else {
+            return globals.get(name);
+        }
+    }
+
     @Override
     public Object visitVariableExpression(Expression.Variable expression) {
-        return environment.get(expression.name);
+        // Find resolved variable and return it
+        return lookupVariable(expression.name, expression);
     }
 
     private Object evaluate(Expression expression) {
@@ -287,5 +311,10 @@ public class Interpreter implements Expression.Visitor<Object>, Statement.Visito
             statement.body.accept(this);
         }
         return null;
+    }
+
+    public void resolve(Expression expression, int distance) {
+        // Record distance up environment chain that expression can be resolved at
+        locals.put(expression, distance);
     }
 }
