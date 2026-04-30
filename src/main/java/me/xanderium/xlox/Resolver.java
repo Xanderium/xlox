@@ -7,8 +7,14 @@ import java.util.Stack;
 
 public class Resolver implements Expression.Visitor<Void>, Statement.Visitor<Void> {
 
+    public enum FunctionType {
+        NONE,
+        FUNCTION
+    };
+
     private final Interpreter interpreter;
     private final Stack<Map<String, Boolean>> scopes = new Stack<>();
+    private FunctionType currentFunction = FunctionType.NONE;
 
     public Resolver(Interpreter interpreter) {
         this.interpreter = interpreter;
@@ -98,7 +104,7 @@ public class Resolver implements Expression.Visitor<Void>, Statement.Visitor<Voi
         declare(statement.name);
         define(statement.name);
         // Resolve function body in a new scope
-        resolveFunction(statement);
+        resolveFunction(statement, FunctionType.FUNCTION);
         return null;
     }
 
@@ -121,6 +127,10 @@ public class Resolver implements Expression.Visitor<Void>, Statement.Visitor<Voi
 
     @Override
     public Void visitReturnStatement(Statement.Return statement) {
+        // If we are not in a function, report error
+        if(currentFunction == FunctionType.NONE) {
+            Lox.error(statement.keyword, "Can not return in top environment");
+        }
         // If return statement has a return value, resolve it
         if(statement.value != null) resolve(statement.value);
         return null;
@@ -168,7 +178,10 @@ public class Resolver implements Expression.Visitor<Void>, Statement.Visitor<Voi
         }
     }
 
-    public void resolveFunction(Statement.Function function) {
+    public void resolveFunction(Statement.Function function, FunctionType functionType) {
+        // Record function type of enclosing environment so we can return to it later
+        FunctionType enclosingFunction = currentFunction;
+        currentFunction = functionType;
         beginScope();
         for(Token param : function.params) {
             // Set each parameter as resolved
@@ -178,6 +191,8 @@ public class Resolver implements Expression.Visitor<Void>, Statement.Visitor<Voi
         // Resolve function body statements
         resolve(function.body);
         endScope();
+        // Return to enclosing function type
+        currentFunction = enclosingFunction;
     }
 
     public void beginScope() {

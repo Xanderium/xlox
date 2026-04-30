@@ -60,8 +60,14 @@ public class Lox {
             System.out.println(token);
         }
 
+        // Return if any parsing errors
+        if(hadError) return;
+
         Resolver resolver = new Resolver(interpreter);
         resolver.resolve(statements);
+
+        // Return if any resolution errors
+        if(hadError) return;
 
         interpreter.interpret(statements);
     }
