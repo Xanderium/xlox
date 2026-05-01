@@ -130,9 +130,12 @@ public class Parser {
         Expression expression = primary();
 
         while(true) {
-            // For every left parenthesis found, make expression a new expression out of a call the current expression
+            // Chain together ever function call and get expression
             if(match(TokenType.LEFT_PAREN)) {
                 expression = finishCall(expression);
+            } else if(match(TokenType.PERIOD)) {
+                Token name = consume(TokenType.IDENTIFIER, "Expected an identifier after '.'.");
+                expression = new Expression.Get(expression, name);
             } else {
                 break;
             }
@@ -238,6 +241,9 @@ public class Parser {
             if(expression instanceof Expression.Variable) {
                 Token name = ((Expression.Variable) expression).name;
                 return new Expression.Assign(name, value);
+            } else if(expression instanceof Expression.Get) {
+                Expression.Get get = (Expression.Get) expression;
+                return new Expression.Set(get.object, get.name, value);
             }
 
             // If the left hand side of the assignment is not a variable name, notify the user of the error
@@ -378,6 +384,19 @@ public class Parser {
         return expressionStatement();
     }
 
+    public Statement.Class classDeclaration() {
+        Token name = consume(TokenType.IDENTIFIER, "Expected class identifier.");
+        consume(TokenType.LEFT_BRACE, "Expected '{' after class identifier.");
+        // Consume methods declarations if any
+        List<Statement.Function> methods = new ArrayList<>();
+        while(!check(TokenType.RIGHT_BRACE)) {
+            methods.add(funDeclaration("method"));
+        }
+        consume(TokenType.RIGHT_BRACE, "Expected '}' after class declaration.");
+
+        return new Statement.Class(name, methods);
+    }
+
     // Takes type parameter for error reporting
     public Statement.Function funDeclaration(String type) {
         Token name = consume(TokenType.IDENTIFIER, "Expected " + type + " name in " + type + " declaration.");
@@ -416,7 +435,8 @@ public class Parser {
 
     public Statement declaration() {
         try {
-            // Determine if statement is a function delcaration, variable declaration, or a normal statement
+            // Determine if statement is a class declaration, function declaration, variable declaration, or a normal statement
+            if(match(TokenType.CLASS)) return classDeclaration();
             if(match(TokenType.FUN)) return funDeclaration("function");
             if(match(TokenType.VAR)) return varDeclaration();
             return statement();

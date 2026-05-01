@@ -47,6 +47,12 @@ public class Resolver implements Expression.Visitor<Void>, Statement.Visitor<Voi
     }
 
     @Override
+    public Void visitGetExpression(Expression.Get expression) {
+        resolve(expression.object);
+        return null;
+    }
+
+    @Override
     public Void visitGroupingExpression(Expression.Grouping expression) {
         // Resolve grouped expression
         resolve(expression.expression);
@@ -64,6 +70,14 @@ public class Resolver implements Expression.Visitor<Void>, Statement.Visitor<Voi
         // Resolve both left and right sides
         resolve(expression.left);
         resolve(expression.right);
+        return null;
+    }
+
+    @Override
+    public Void visitSetExpression(Expression.Set expression) {
+        // Resolve property being set
+        resolve(expression.value);
+        resolve(expression.object);
         return null;
     }
 
@@ -89,6 +103,14 @@ public class Resolver implements Expression.Visitor<Void>, Statement.Visitor<Voi
         beginScope();
         resolve(statement.statements);
         endScope();
+        return null;
+    }
+
+    @Override
+    public Void visitClassStatement(Statement.Class statement) {
+        // Set class as resolved
+        declare(statement.name);
+        define(statement.name);
         return null;
     }
 

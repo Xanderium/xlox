@@ -24,6 +24,11 @@ public class ASTPrinter implements Expression.Visitor<String> {
     }
 
     @Override
+    public String visitGetExpression(Expression.Get expression) {
+        return "";
+    }
+
+    @Override
     public String visitGroupingExpression(Expression.Grouping expression) {
         return parenthesize("group", expression.expression);
     }
@@ -36,6 +41,11 @@ public class ASTPrinter implements Expression.Visitor<String> {
 
     @Override
     public String visitLogicalExpression(Expression.Logical expression) {
+        return "";
+    }
+
+    @Override
+    public String visitSetExpression(Expression.Set expression) {
         return "";
     }
 

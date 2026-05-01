@@ -10,9 +10,11 @@ public abstract class Expression {
 		public R visitAssignExpression(Assign expression);
 		public R visitBinaryExpression(Binary expression);
 		public R visitCallExpression(Call expression);
+		public R visitGetExpression(Get expression);
 		public R visitGroupingExpression(Grouping expression);
 		public R visitLiteralExpression(Literal expression);
 		public R visitLogicalExpression(Logical expression);
+		public R visitSetExpression(Set expression);
 		public R visitUnaryExpression(Unary expression);
 		public R visitVariableExpression(Variable expression);
 	}
@@ -72,6 +74,23 @@ public abstract class Expression {
 
 	}
 
+	public static class Get extends Expression {
+
+		public final Expression object;
+		public final Token name;
+
+		Get(Expression object,Token name) {
+			this.object = object;
+			this.name = name;
+		}
+
+		@Override
+		public <R> R accept(Visitor<R> visitor) {
+			return visitor.visitGetExpression(this);
+		}
+
+	}
+
 	public static class Grouping extends Expression {
 
 		public final Expression expression;
@@ -117,6 +136,25 @@ public abstract class Expression {
 		@Override
 		public <R> R accept(Visitor<R> visitor) {
 			return visitor.visitLogicalExpression(this);
+		}
+
+	}
+
+	public static class Set extends Expression {
+
+		public final Expression object;
+		public final Token name;
+		public final Expression value;
+
+		Set(Expression object,Token name,Expression value) {
+			this.object = object;
+			this.name = name;
+			this.value = value;
+		}
+
+		@Override
+		public <R> R accept(Visitor<R> visitor) {
+			return visitor.visitSetExpression(this);
 		}
 
 	}

@@ -127,6 +127,17 @@ public class Interpreter implements Expression.Visitor<Object>, Statement.Visito
     }
 
     @Override
+    public Object visitGetExpression(Expression.Get expression) {
+        Object object = evaluate(expression.object);
+        // If left side of expression is an object, return the property with the given name
+        if(object instanceof LoxInstance) {
+            return ((LoxInstance) object).get(expression.name);
+        }
+        // Otherwise, throw a runtime error
+        throw new RuntimeError(expression.name, "Only properties of instances may be accessed with the '.' operator.");
+    }
+
+    @Override
     public Object visitGroupingExpression(Expression.Grouping expression) {
         return evaluate(expression.expression);
     }
@@ -150,6 +161,20 @@ public class Interpreter implements Expression.Visitor<Object>, Statement.Visito
         }
 
         return evaluate(expression.right);
+    }
+
+    @Override
+    public Object visitSetExpression(Expression.Set expression) {
+        // Evaluate object and ensure it is an instance
+        Object object = evaluate(expression.object);
+        if(!(object instanceof LoxInstance)) {
+            throw new RuntimeError(expression.name, "Only properties of instances may be accessed with the '.' operator.");
+        }
+
+        // Evaluate value and set the property with the given name to value
+        Object value = evaluate(expression.value);
+        ((LoxInstance) object).set(expression.name, value);
+        return value;
     }
 
     @Override
@@ -247,6 +272,15 @@ public class Interpreter implements Expression.Visitor<Object>, Statement.Visito
     public Void visitBlockStatement(Statement.Block statement) {
         // Execute block using a new environment
         executeBlock(statement.statements, new Environment(environment));
+        return null;
+    }
+
+    @Override
+    public Void visitClassStatement(Statement.Class statement) {
+        // Define variable whose value is a new Lox class
+        environment.define(statement.name.lexeme, null);
+        LoxClass loxClass = new LoxClass(statement.name.lexeme);
+        environment.assign(statement.name, loxClass);
         return null;
     }
 

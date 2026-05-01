@@ -8,6 +8,7 @@ public abstract class Statement {
 
 	public interface Visitor<R> {
 		public R visitBlockStatement(Block statement);
+		public R visitClassStatement(Class statement);
 		public R visitExpressionStatement(ExpressionStatement statement);
 		public R visitFunctionStatement(Function statement);
 		public R visitIfControlStatement(IfControl statement);
@@ -32,6 +33,23 @@ public abstract class Statement {
 
 	}
 
+	public static class Class extends Statement {
+
+		public final Token name;
+		public final List<Statement.Function> methodss;
+
+		Class(Token name,List<Statement.Function> methodss) {
+			this.name = name;
+			this.methodss = methodss;
+		}
+
+		@Override
+		public <R> R accept(Visitor<R> visitor) {
+			return visitor.visitClassStatement(this);
+		}
+
+	}
+
 	public static class ExpressionStatement extends Statement {
 
 		public final Expression expression;
@@ -40,7 +58,12 @@ public abstract class Statement {
 			this.expression = expression;
 		}
 
-		@Override
+        @Override
+        public int hashCode() {
+            return super.hashCode();
+        }
+
+        @Override
 		public <R> R accept(Visitor<R> visitor) {
 			return visitor.visitExpressionStatement(this);
 		}

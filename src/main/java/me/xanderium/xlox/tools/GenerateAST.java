@@ -17,14 +17,17 @@ public class GenerateAST {
                 "Assign:Token name,Expression value",
                 "Binary:Expression left,Token operator,Expression right",
                 "Call:Expression callee,Token paren,List<Expression> arguments",
+                "Get:Expression object,Token name",
                 "Grouping:Expression expression",
                 "Literal:Object value",
                 "Logical:Expression left,Token operator,Expression right",
+                "Set:Expression object,Token name,Expression value",
                 "Unary:Token operator,Expression right",
                 "Variable:Token name"
         ));
         defineAST(outputDir, "Statement", Arrays.asList(
                 "Block:List<Statement> statements",
+                "Class:Token name,List<Statement.Function> methodss",
                 "ExpressionStatement:Expression expression",
                 "Function:Token name,List<Token> params,List<Statement> body",
                 "IfControl:Expression condition,Statement thenBranch,Statement elseBranch",

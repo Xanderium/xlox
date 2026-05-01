@@ -1,0 +1,34 @@
+package me.xanderium.xlox;
+
+import java.util.HashMap;
+import java.util.Map;
+
+public class LoxInstance {
+
+    private LoxClass loxClass;
+    private final Map<String, Object> fields = new HashMap<>();
+
+    LoxInstance(LoxClass loxClass) {
+        this.loxClass = loxClass;
+    }
+
+    public Object get(Token name) {
+        // If field exists, return it
+        if(fields.containsKey(name.lexeme)) {
+            return fields.get(name.lexeme);
+        }
+        // Otherwise, throw a runtime error
+        throw new RuntimeError(name, "Object has no property " + name.lexeme + ".");
+    }
+
+    public void set(Token name, Object value) {
+        // If field doesn't exist, create it
+        fields.put(name.lexeme, value);
+    }
+
+    @Override
+    public String toString() {
+        return loxClass.name + " instance";
+    }
+
+}
