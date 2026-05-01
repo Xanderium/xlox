@@ -277,9 +277,16 @@ public class Interpreter implements Expression.Visitor<Object>, Statement.Visito
 
     @Override
     public Void visitClassStatement(Statement.Class statement) {
-        // Define variable whose value is a new Lox class
+        // Define variable to later set value to a Lox class
         environment.define(statement.name.lexeme, null);
-        LoxClass loxClass = new LoxClass(statement.name.lexeme);
+        // Create map of methods to be added to class
+        Map<String, LoxFunction> methods = new HashMap<>();
+        for(Statement.Function method : statement.methods) {
+            LoxFunction loxFunction = new LoxFunction(method, environment);
+            methods.put(method.name.lexeme, loxFunction);
+        }
+        // Assign variable for class definition to Lox class
+        LoxClass loxClass = new LoxClass(statement.name.lexeme, methods);
         environment.assign(statement.name, loxClass);
         return null;
     }

@@ -17,7 +17,10 @@ public class LoxInstance {
         if(fields.containsKey(name.lexeme)) {
             return fields.get(name.lexeme);
         }
-        // Otherwise, throw a runtime error
+        // Otherwise, look for method with given name
+        LoxFunction method = loxClass.findMethod(name.lexeme);
+        if(method != null) return method;
+        // If neither a field nor method exist with given name, throw a runtime error
         throw new RuntimeError(name, "Object has no property " + name.lexeme + ".");
     }
 

@@ -9,7 +9,8 @@ public class Resolver implements Expression.Visitor<Void>, Statement.Visitor<Voi
 
     public enum FunctionType {
         NONE,
-        FUNCTION
+        FUNCTION,
+        METHOD
     };
 
     private final Interpreter interpreter;
@@ -111,6 +112,11 @@ public class Resolver implements Expression.Visitor<Void>, Statement.Visitor<Voi
         // Set class as resolved
         declare(statement.name);
         define(statement.name);
+
+        for(Statement.Function method : statement.methods) {
+            FunctionType declaration = FunctionType.METHOD;
+            resolveFunction(method, declaration);
+        }
         return null;
     }
 

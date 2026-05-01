@@ -36,11 +36,11 @@ public abstract class Statement {
 	public static class Class extends Statement {
 
 		public final Token name;
-		public final List<Statement.Function> methodss;
+		public final List<Statement.Function> methods;
 
 		Class(Token name,List<Statement.Function> methodss) {
 			this.name = name;
-			this.methodss = methodss;
+			this.methods = methodss;
 		}
 
 		@Override
