@@ -178,6 +178,11 @@ public class Interpreter implements Expression.Visitor<Object>, Statement.Visito
     }
 
     @Override
+    public Object visitThisExpression(Expression.This expression) {
+        return lookupVariable(expression.keyword, expression);
+    }
+
+    @Override
     public Object visitUnaryExpression(Expression.Unary expression) {
         Object right = evaluate(expression);
         switch(expression.operator.type) {
@@ -190,7 +195,7 @@ public class Interpreter implements Expression.Visitor<Object>, Statement.Visito
         return null;
     }
 
-    private Object lookupVariable(Token name, Expression.Variable expression) {
+    private Object lookupVariable(Token name, Expression expression) {
         // Get distance to environment in which variable is defined
         Integer distance = locals.get(expression);
         // If distance exists, get the variable in environment at that distance

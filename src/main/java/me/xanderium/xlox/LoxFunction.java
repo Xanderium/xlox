@@ -12,6 +12,14 @@ public class LoxFunction implements LoxCallable {
         this.closure = closure;
     }
 
+    public LoxFunction bind(LoxInstance instance) {
+        // Create an intermediate environment between closure and body
+        Environment environment = new Environment(closure);
+        // Define "this" as a reference to the instance
+        environment.define("this", instance);
+        return new LoxFunction(declaration, environment);
+    }
+
     @Override
     public int arity() {
         return this.declaration.params.size();
@@ -35,6 +43,7 @@ public class LoxFunction implements LoxCallable {
         return null;
     }
 
+    @Override
     public String toString() {
         return "<fn " + declaration.name.lexeme + ">";
     }

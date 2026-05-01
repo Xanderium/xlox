@@ -38,9 +38,9 @@ public abstract class Statement {
 		public final Token name;
 		public final List<Statement.Function> methods;
 
-		Class(Token name,List<Statement.Function> methodss) {
+		Class(Token name,List<Statement.Function> methods) {
 			this.name = name;
-			this.methods = methodss;
+			this.methods = methods;
 		}
 
 		@Override
@@ -58,12 +58,7 @@ public abstract class Statement {
 			this.expression = expression;
 		}
 
-        @Override
-        public int hashCode() {
-            return super.hashCode();
-        }
-
-        @Override
+		@Override
 		public <R> R accept(Visitor<R> visitor) {
 			return visitor.visitExpressionStatement(this);
 		}

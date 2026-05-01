@@ -19,7 +19,8 @@ public class LoxInstance {
         }
         // Otherwise, look for method with given name
         LoxFunction method = loxClass.findMethod(name.lexeme);
-        if(method != null) return method;
+        // Create intermediate environment binding
+        if(method != null) return method.bind(this);
         // If neither a field nor method exist with given name, throw a runtime error
         throw new RuntimeError(name, "Object has no property " + name.lexeme + ".");
     }

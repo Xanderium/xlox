@@ -13,9 +13,15 @@ public class Resolver implements Expression.Visitor<Void>, Statement.Visitor<Voi
         METHOD
     };
 
+    public enum ClassType {
+        NONE,
+        CLASS
+    }
+
     private final Interpreter interpreter;
     private final Stack<Map<String, Boolean>> scopes = new Stack<>();
     private FunctionType currentFunction = FunctionType.NONE;
+    private ClassType currentClass = ClassType.NONE;
 
     public Resolver(Interpreter interpreter) {
         this.interpreter = interpreter;
@@ -83,6 +89,18 @@ public class Resolver implements Expression.Visitor<Void>, Statement.Visitor<Voi
     }
 
     @Override
+    public Void visitThisExpression(Expression.This expression) {
+        // If not in a class, report error
+        if(currentClass == ClassType.NONE) {
+            Lox.error(expression.keyword, "Can not reference 'this' outside of a class.");
+            return null;
+        }
+
+        resolveLocal(expression, expression.keyword);
+        return null;
+    }
+
+    @Override
     public Void visitUnaryExpression(Expression.Unary expression) {
         // Resolve right side
         resolve(expression.right);
@@ -109,14 +127,32 @@ public class Resolver implements Expression.Visitor<Void>, Statement.Visitor<Voi
 
     @Override
     public Void visitClassStatement(Statement.Class statement) {
-        // Set class as resolved
+        // Record class type of enclosing environment so we can return to it later
+        ClassType enclosingClassType = ClassType.CLASS;
+        currentClass = enclosingClassType;
+
+        // Declare class but do not resolve it yet
         declare(statement.name);
+
+        // Add an intermediate scope in between current scope and method scopes and resolve "this" keyword
+        beginScope();
+        scopes.peek().put("this", true);
+
+        // Set class as resolved
         define(statement.name);
 
+        // Resolve each method
         for(Statement.Function method : statement.methods) {
             FunctionType declaration = FunctionType.METHOD;
             resolveFunction(method, declaration);
         }
+
+        // Exit from intermediate scope back to class's scope
+        endScope();
+
+        // Return to enclosing function type
+        currentClass = enclosingClassType;
+
         return null;
     }
 

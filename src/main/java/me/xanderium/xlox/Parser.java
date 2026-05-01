@@ -99,6 +99,7 @@ public class Parser {
         // If primary is a number or string, return it's literal
         if(match(TokenType.NUMBER)) return new Expression.Literal(previous().literal);
         if(match(TokenType.STRING)) return new Expression.Literal(previous().literal);
+        if(match(TokenType.THIS)) return new Expression.This(previous());
         if(match(TokenType.IDENTIFIER)) return new Expression.Variable(previous());
         // Otherwise, if a grouping is detected, consume it
         if(match(TokenType.LEFT_PAREN)) {

@@ -15,6 +15,7 @@ public abstract class Expression {
 		public R visitLiteralExpression(Literal expression);
 		public R visitLogicalExpression(Logical expression);
 		public R visitSetExpression(Set expression);
+		public R visitThisExpression(This expression);
 		public R visitUnaryExpression(Unary expression);
 		public R visitVariableExpression(Variable expression);
 	}
@@ -155,6 +156,21 @@ public abstract class Expression {
 		@Override
 		public <R> R accept(Visitor<R> visitor) {
 			return visitor.visitSetExpression(this);
+		}
+
+	}
+
+	public static class This extends Expression {
+
+		public final Token keyword;
+
+		This(Token keyword) {
+			this.keyword = keyword;
+		}
+
+		@Override
+		public <R> R accept(Visitor<R> visitor) {
+			return visitor.visitThisExpression(this);
 		}
 
 	}

@@ -22,6 +22,7 @@ public class GenerateAST {
                 "Literal:Object value",
                 "Logical:Expression left,Token operator,Expression right",
                 "Set:Expression object,Token name,Expression value",
+                "This:Token keyword",
                 "Unary:Token operator,Expression right",
                 "Variable:Token name"
         ));
